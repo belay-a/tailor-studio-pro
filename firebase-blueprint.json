@@ -1,0 +1,300 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile, trial/subscription state, AI credits, and workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["tailor", "designer", "workshop_owner", "factory", "admin"] },
+        "workshopName": { "type": "string", "maxLength": 160 },
+        "language": { "type": "string", "enum": ["en", "am", "om", "ar", "fr", "es", "zh"] },
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "unitPreference": { "type": "string", "enum": ["cm", "mm", "in"] },
+        "currencyPreference": { "type": "string", "enum": ["ETB", "USD", "EUR", "GBP"] },
+        "stagesInitialized": { "type": "boolean" },
+        "plan": { "type": "string", "enum": ["trial", "free", "pro"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "yearly"] },
+        "trialStartDate": { "type": "string", "format": "date-time" },
+        "trialEndDate": { "type": "string", "format": "date-time" },
+        "aiCredits": { "type": "number" },
+        "subscriptionStatus": { "type": "string", "enum": ["trialing", "active", "expired", "pending"] },
+        "subscriptionEndDate": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "language", "theme", "unitPreference", "createdAt", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Manual local (Telebirr/CBE) or international Pro subscription payment submission for admin verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "userName": { "type": "string", "maxLength": 120 },
+        "plan": { "type": "string", "enum": ["pro"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "yearly"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["ETB", "USD"] },
+        "paymentMethod": { "type": "string", "enum": ["Telebirr", "CBE", "International"] },
+        "transactionId": { "type": "string", "maxLength": 120 },
+        "receiptImage": { "type": "string", "maxLength": 650000 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 160 },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userEmail", "userName", "plan", "billingCycle", "amount", "currency", "paymentMethod", "transactionId", "status", "createdAt", "updatedAt"]
+    },
+    "BillingSettings": {
+      "title": "BillingSettings",
+      "description": "Global payment account details and dynamic Monthly/Yearly Pro plan prices in USD and ETB.",
+      "type": "object",
+      "properties": {
+        "telebirrNumber": { "type": "string", "maxLength": 40 },
+        "cbeAccountNumber": { "type": "string", "maxLength": 64 },
+        "cbeAccountName": { "type": "string", "maxLength": 140 },
+        "intlContactEmail": { "type": "string", "maxLength": 160 },
+        "intlPaymentInstructions": { "type": "string", "maxLength": 800 },
+        "proMonthlyUsd": { "type": "number" },
+        "proYearlyUsd": { "type": "number" },
+        "proMonthlyEtb": { "type": "number" },
+        "proYearlyEtb": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["telebirrNumber", "cbeAccountNumber", "cbeAccountName", "intlContactEmail", "proMonthlyUsd", "proYearlyUsd", "proMonthlyEtb", "proYearlyEtb", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Tailoring client profile with contact information and fit preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "preferences": { "type": "string", "maxLength": 500 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "consentGiven": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "consentGiven", "createdAt", "updatedAt"]
+    },
+    "MeasurementRecord": {
+      "title": "MeasurementRecord",
+      "description": "Timestamped body measurement profile stored in canonical centimeters with source provenance.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "maxLength": 120 },
+        "unit": { "type": "string", "enum": ["cm", "mm", "in"] },
+        "source": { "type": "string", "enum": ["manual", "ai_estimated_unconfirmed", "ai_confirmed"] },
+        "values": { "type": "object" },
+        "notes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "customerId", "label", "unit", "source", "values", "createdAt"]
+    },
+    "GarmentProject": {
+      "title": "GarmentProject",
+      "description": "Unified garment design, 2D pattern parameters, 3D visualization settings, and fabric selection.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "garmentType": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 64 },
+        "status": { "type": "string", "enum": ["draft", "pattern_ready", "fitting", "production", "completed"] },
+        "fabricId": { "type": "string", "maxLength": 128 },
+        "fabricName": { "type": "string", "maxLength": 120 },
+        "fabricColor": { "type": "string", "maxLength": 32 },
+        "measurementId": { "type": "string", "maxLength": 128 },
+        "measurements": { "type": "object" },
+        "patternParams": { "type": "object" },
+        "patternPieces": { "type": "array" },
+        "unitMaterialCost": { "type": "number" },
+        "unitLaborCost": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "costCurrency": { "type": "string", "maxLength": 12 },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "version": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "garmentType", "status", "version", "createdAt", "updatedAt"]
+    },
+    "FabricItem": {
+      "title": "FabricItem",
+      "description": "Searchable textile library entry with physical drape, weight, stretch, and inventory data.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 64 },
+        "color": { "type": "string", "maxLength": 40 },
+        "texture": { "type": "string", "maxLength": 80 },
+        "weightGsm": { "type": "number" },
+        "thicknessMm": { "type": "number" },
+        "stretchPct": { "type": "number" },
+        "transparency": { "type": "number" },
+        "drape": { "type": "number" },
+        "pricePerMeter": { "type": "number" },
+        "widthCm": { "type": "number" },
+        "supplier": { "type": "string", "maxLength": 140 },
+        "availableMeters": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "category", "color", "weightGsm", "pricePerMeter", "widthCm", "availableMeters", "createdAt", "updatedAt"]
+    },
+    "SavedPattern": {
+      "title": "SavedPattern",
+      "description": "Reusable 2D pattern block with parametric dimensions and seam allowance rules.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "garmentType": { "type": "string", "maxLength": 64 },
+        "category": { "type": "string", "maxLength": 64 },
+        "baseSize": { "type": "string", "maxLength": 24 },
+        "seamAllowanceCm": { "type": "number" },
+        "parameters": { "type": "object" },
+        "measurements": { "type": "object" },
+        "patternPieces": { "type": "array" },
+        "pieceCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "garmentType", "baseSize", "seamAllowanceCm", "pieceCount", "createdAt", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Tailoring order, invoice summary, costing, and delivery status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "projectName": { "type": "string", "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "cutting", "sewing", "finishing", "delivered", "cancelled"] },
+        "quantity": { "type": "number" },
+        "unitCost": { "type": "number" },
+        "materialCost": { "type": "number" },
+        "laborCost": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 12 },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "notes": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "orderNumber", "customerName", "projectName", "status", "materialCost", "laborCost", "totalAmount", "currency", "createdAt", "updatedAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Workshop tailor, pattern maker, cutter, or production specialist.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 140 },
+        "role": { "type": "string", "maxLength": 80 },
+        "specialty": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["active", "on_leave"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "role", "status", "createdAt", "updatedAt"]
+    },
+    "WorkshopTask": {
+      "title": "WorkshopTask",
+      "description": "Production floor task assigned to a workshop member.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "projectName": { "type": "string", "maxLength": 160 },
+        "assigneeName": { "type": "string", "maxLength": 140 },
+        "stage": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["todo", "in_progress", "done"] },
+        "dueDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "stage", "status", "createdAt", "updatedAt"]
+    },
+    "WorkshopStage": {
+      "title": "WorkshopStage",
+      "description": "Customizable production workflow stage for organizing workshop tasks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "key": { "type": "string", "maxLength": 80 },
+        "label": { "type": "string", "maxLength": 80 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "key", "label", "sortOrder", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profile, trial/subscription state, and workspace preferences."
+    },
+    "/payment_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PaymentRequest" },
+      "description": "Pro subscription payment verification requests submitted by users and reviewed by admin."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BillingSettings" },
+      "description": "Admin-configurable payment instructions and Monthly/Yearly Pro plan pricing (settings/billing)."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer profiles scoped to ownerId."
+    },
+    "/customers/{customerId}/measurements/{measurementId}": {
+      "schema": { "$ref": "#/entities/MeasurementRecord" },
+      "description": "Measurement history records belonging to a customer."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/GarmentProject" },
+      "description": "Garment design, 2D pattern, and 3D simulation projects."
+    },
+    "/fabrics/{fabricId}": {
+      "schema": { "$ref": "#/entities/FabricItem" },
+      "description": "Custom and catalog fabrics with physical drape and inventory data."
+    },
+    "/savedPatterns/{patternId}": {
+      "schema": { "$ref": "#/entities/SavedPattern" },
+      "description": "Saved 2D pattern collection blocks."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Customer orders, invoices, and cost estimates."
+    },
+    "/teamMembers/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Workshop team members and roles."
+    },
+    "/workshopTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/WorkshopTask" },
+      "description": "Production workflow tasks."
+    },
+    "/workshopStages/{stageId}": {
+      "schema": { "$ref": "#/entities/WorkshopStage" },
+      "description": "Customizable production workflow stages scoped to ownerId."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Remix AI Tailor Pro",
+  "description": "All-in-one AI fashion design, body measurement, 2D pattern CAD, 3D garment simulation, size grading, fabric calculator, and clothing production platform.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
